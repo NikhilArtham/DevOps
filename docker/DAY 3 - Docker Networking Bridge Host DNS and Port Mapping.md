@@ -34,6 +34,10 @@ Resolve name → route to host → host firewall/Docker rules → forward host p
 ip addr
 ip route
 ss -lntp
+ping -c 3 127.0.0.1
+traceroute 1.1.1.1
+dig api
+nslookup api
 docker ps
 docker port web
 docker network ls
@@ -41,7 +45,7 @@ docker network inspect app-net
 docker inspect web
 docker logs web
 ~~~
-Inside containers use getent hosts, nslookup, curl or wget if installed. Minimal images may lack ping/traceroute; ICMP failure alone does not prove TCP is broken.
+Use ping for ICMP reachability, traceroute to inspect the path, and dig/nslookup to test DNS. Use ss to confirm listeners and ip route to inspect routing. Inside containers use getent hosts, nslookup, curl or wget if installed. Minimal images may lack ping/traceroute/dig; ICMP failure alone does not prove TCP is broken.
 
 ## Deliberate failure
 Map host port to the wrong container port. Use curl -v, docker port, inspect and logs to distinguish missing mapping, wrong container port and application listener. Restore mapping. Attach client to a different network and observe DNS scope.
