@@ -20,3 +20,21 @@ Create named volume and marker; remove container and read marker from replacemen
 
 ## Safety
 Use disposable containers/non-sensitive data. Never mount Docker socket into untrusted containers, avoid privileged containers and broad host mounts, do not prune volumes on shared hosts, and test application-consistent restores.
+
+## Lab 5 — Compose multi-service stack
+1. Build the API + Redis project from DAY 5.
+2. Validate with docker compose config; start with docker compose up -d --build.
+3. Inspect docker compose ps, logs, top, images and docker inspect.
+4. Call API twice; confirm counter increments and Redis stores the value.
+5. Repeat docker compose up -d; verify services remain healthy and named volume retains data.
+6. Change REDIS_HOST to a wrong service name; diagnose with logs and DNS lookup; restore it.
+7. Stop with docker compose down; start again and verify Redis data persists. Only in a disposable lab, test down -v and confirm it deletes the named volume.
+**Expected:** Explain service DNS, dependency readiness, port publishing, health checks, project network and volume lifecycle.
+
+## Lab 6 — Compose configuration and failure isolation
+1. Deliberately occupy the host API port; identify bind failure with ss -lntp.
+2. Break the API health endpoint or Redis health check; inspect health state and logs.
+3. Compare depends_on short form with condition: service_healthy.
+4. Move a non-secret port value to .env and verify docker compose config interpolation.
+5. Verify .env is ignored by Git and no secrets appear in logs or image history.
+**Expected:** Separate configuration, startup order, readiness, runtime health and secret exposure.
