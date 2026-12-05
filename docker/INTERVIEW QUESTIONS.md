@@ -87,3 +87,45 @@ No. It persists across container replacement but can be deleted/corrupted/lost w
 <details><summary>Answer</summary>
 Container UID/GID may lack host path/volume permissions. Inspect ownership, mount mode, user and security controls.
 </details>
+
+## DAY 5 — Docker Compose
+### 21. What problem does Docker Compose solve?
+<details><summary>Answer</summary>
+It defines and manages a multi-container application using one declarative YAML file: services, builds/images, networks, volumes, environment and health checks. It is commonly used for local and single-host environments.
+</details>
+### 22. Service vs container in Compose?
+<details><summary>Answer</summary>
+A service is the desired configuration in the Compose model; one or more containers can be created for that service. A container is a runtime instance.
+</details>
+### 23. How do containers discover one another?
+<details><summary>Answer</summary>
+Services attached to the same Compose network can use service names as DNS names and connect to the destination container port. For example, API connects to redis:6379, not localhost:6379.
+</details>
+### 24. What is the difference between ports and expose?
+<details><summary>Answer</summary>
+ports publishes a container port on the host (host-to-container mapping). expose documents/makes a port available for inter-container communication without publishing it to the host.
+</details>
+### 25. Does depends_on guarantee an application is ready?
+<details><summary>Answer</summary>
+Not by itself. Short-form depends_on controls startup order, not readiness. Use a healthcheck and condition: service_healthy where supported, and implement application retries for transient dependency failures.
+</details>
+### 26. What does docker compose down remove?
+<details><summary>Answer</summary>
+It stops and removes project containers and networks. Named volumes are retained by default. docker compose down -v also removes project named and anonymous volumes and can destroy persistent data.
+</details>
+### 27. What is the difference between .env and env_file?
+<details><summary>Answer</summary>
+The project .env file commonly supplies values for Compose-file interpolation. env_file injects variables into a service container environment. Protect both; neither is a complete secrets-management solution.
+</details>
+### 28. How do you troubleshoot an API that cannot connect to Redis?
+<details><summary>Answer</summary>
+Check Compose service status and health, API/Redis logs, shared network membership, service DNS name, Redis container port, application environment and whether Redis is actually ready. Do not use localhost from the API container.
+</details>
+### 29. What is the purpose of a Compose healthcheck?
+<details><summary>Answer</summary>
+It reports whether a service passes a configured health test. A running container can still be unhealthy or not ready to serve requests. Health checks should test meaningful service behavior.
+</details>
+### 30. Is Docker Compose a replacement for Kubernetes?
+<details><summary>Answer</summary>
+No. Compose is useful for defining and running multi-container applications, commonly on one host. Kubernetes provides a broader multi-node orchestration platform with scheduling, controllers and cluster-level capabilities.
+</details>
