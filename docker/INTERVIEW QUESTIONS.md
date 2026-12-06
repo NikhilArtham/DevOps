@@ -129,3 +129,57 @@ It reports whether a service passes a configured health test. A running containe
 <details><summary>Answer</summary>
 No. Compose is useful for defining and running multi-container applications, commonly on one host. Kubernetes provides a broader multi-node orchestration platform with scheduling, controllers and cluster-level capabilities.
 </details>
+
+## DAY 6 — Resource limits and runtime troubleshooting
+### 31. Why should containers have resource limits?
+<details><summary>Answer</summary>
+Limits prevent one workload from consuming unbounded host resources and degrading neighboring workloads. They must be based on measured demand and host capacity; limits that are too low can cause throttling or OOM kills.
+</details>
+### 32. What is the difference between Docker CPU shares and --cpus?
+<details><summary>Answer</summary>
+--cpus sets a hard CPU quota (for example, 1.5 CPU). --cpu-shares is a relative weight used when CPU is contended; it is not a hard cap and does not reserve CPU.
+</details>
+### 33. What does --memory-swap mean?
+<details><summary>Answer</summary>
+It sets the total memory plus swap allowance, not swap in addition to RAM. For example, --memory=256m and --memory-swap=384m allows up to roughly 128m swap, subject to host/kernel support.
+</details>
+### 34. What does docker stats show?
+<details><summary>Answer</summary>
+A live view of per-container CPU, memory, network and block I/O usage. It is useful for immediate diagnosis but is not historical monitoring or an explanation of application behavior.
+</details>
+### 35. Does exit code 137 prove the container was OOM-killed?
+<details><summary>Answer</summary>
+No. 137 commonly means SIGKILL (128 + 9), which can result from OOM but also from a forced/manual kill or another supervisor. Check State.OOMKilled, Docker events and host kernel logs.
+</details>
+### 36. How do you confirm a Docker OOM kill?
+<details><summary>Answer</summary>
+Inspect .State.OOMKilled and exit state, correlate Docker events and timestamps, inspect host kernel logs for OOM-killer records, and compare memory usage with the configured cgroup limit.
+</details>
+### 37. What is the purpose of --pids-limit?
+<details><summary>Answer</summary>
+It caps the number of tasks/processes in the container cgroup. It can reduce the impact of fork bombs or runaway worker creation, but an overly low value can prevent legitimate child processes from starting.
+</details>
+### 38. How do you troubleshoot a high-CPU container?
+<details><summary>Answer</summary>
+Compare docker stats with CPU quota/configuration, inspect processes with docker top or ps, check application logs and profiling, and look for hot loops or excessive concurrency. Determine whether the workload is CPU-bound or being throttled before changing limits.
+</details>
+### 39. What is the difference between a memory limit and a memory reservation?
+<details><summary>Answer</summary>
+A memory limit is the hard upper boundary enforced by the runtime/kernel. A reservation is a softer pressure-related setting where supported; it does not guarantee that memory will be allocated to the container.
+</details>
+### 40. A container is running but the application is unavailable. What do you check?
+<details><summary>Answer</summary>
+Check health status, application logs, listener/bind address, dependencies, DNS/network, resource pressure and process state. Running only means the container's main process is alive; it does not prove the service is ready.
+</details>
+### 41. What is CPU throttling?
+<details><summary>Answer</summary>
+When a container reaches its CPU quota, the scheduler limits its CPU time until the next quota period. The process may remain running but experience latency. Inspect CPU configuration and throttling metrics where available.
+</details>
+### 42. What Kubernetes objects/settings are analogous to Docker resource limits?
+<details><summary>Answer</summary>
+Kubernetes container resources.requests and resources.limits in a Pod spec. Requests influence scheduling; CPU limits can cause throttling and memory-limit breaches can cause OOMKilled. Diagnose with kubectl describe pod, kubectl top pod and kubectl logs --previous.
+</details>
+### 43. How would you investigate a production OOM incident?
+<details><summary>Answer</summary>
+Establish the timeline and user impact; inspect State.OOMKilled, restart count, stats, Docker events and kernel logs; identify the consuming process and application behavior; mitigate with a measured capacity/concurrency change; then load-test and verify stable memory, health and latency. Do not assume exit 137 alone proves OOM.
+</details>
